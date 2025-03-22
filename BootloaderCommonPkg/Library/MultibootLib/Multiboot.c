@@ -170,7 +170,7 @@ SetupMultibootInfo (
     }
     InitMultibootMmap (MbMmap, MemoryMapInfo);
 
-    MbInfo->MmapAddr   = (UINT32 *) MbMmap;
+    MbInfo->MmapAddr   = (UINT32)(UINTN) MbMmap;
     MbInfo->MmapLength = MmapCount * sizeof (MULTIBOOT_MMAP);
     MbInfo->Flags     |= MULTIBOOT_INFO_HAS_MMAP;
 
@@ -181,13 +181,13 @@ SetupMultibootInfo (
   // boot device [MULTIBOOT_INFO_HAS_BOOT_DEVICE]: not supported.
 
   if (MultiBoot->CmdFile.Size != 0) {
-    MbInfo->Cmdline = MultiBoot->CmdFile.Addr;
+    MbInfo->Cmdline = (UINT32)(UINTN) MultiBoot->CmdFile.Addr;
     MbInfo->Flags  |= MULTIBOOT_INFO_HAS_CMDLINE;
   }
 
   // modules [MULTIBOOT_INFO_HAS_MODS]
   if (MultiBoot->MbModuleNumber > 0) {
-    MbInfo->ModsAddr  = (V_ADDR)&MultiBoot->MbModule;
+    MbInfo->ModsAddr  = (UINT32)(UINTN) &MultiBoot->MbModule;
     MbInfo->ModsCount = MultiBoot->MbModuleNumber;
     MbInfo->Flags    |= MULTIBOOT_INFO_HAS_MODS;
   }
@@ -200,7 +200,7 @@ SetupMultibootInfo (
   // BIOS ROM configuration table [MULTIBOOT_INFO_HAS_CONFIG_TABLE]: not supported.
 
   // boot loader name:
-  MbInfo->LoaderName = (UINT8 *) &mLoaderName;
+  MbInfo->LoaderName = (UINT32)(UINTN) &mLoaderName;
   MbInfo->Flags     |= MULTIBOOT_INFO_HAS_LOADER_NAME;
 
   // BIOS APM table [MULTIBOOT_INFO_HAS_APM_TABLE]: not supported
@@ -302,7 +302,7 @@ LoadMultibootModString (
 
 done:
   if (Status == EFI_SUCCESS) {
-    MultiBoot->MbModule[ModuleIndex].String = (UINT8 *) MultiBoot->MbModuleData[ModuleIndex].CmdFile.Addr;
+    MultiBoot->MbModule[ModuleIndex].String = (UINT32)(UINTN) MultiBoot->MbModuleData[ModuleIndex].CmdFile.Addr;
   }
 
   return Status;
@@ -595,7 +595,7 @@ DumpMbInfo (
   DEBUG ((DEBUG_INFO, "- ModsCount:        %8x\n", Mi->ModsCount));
   DEBUG ((DEBUG_INFO, "- ModsAddr:         %8x\n", Mi->ModsAddr));
   if ((Mi->Flags & MULTIBOOT_INFO_HAS_MODS) && Mi->ModsCount > 0) {
-    Mod = (MULTIBOOT_MODULE *)Mi->ModsAddr;
+    Mod = (MULTIBOOT_MODULE *)(UINTN) Mi->ModsAddr;
     for (Index = 0; Index < Mi->ModsCount; Index++) {
       DEBUG ((DEBUG_INFO, "- Mod[%d].Start:      %08x\n", Index, Mod[Index].Start));
       DEBUG ((DEBUG_INFO, "- Mod[%d].End:        %08x\n", Index, Mod[Index].End));

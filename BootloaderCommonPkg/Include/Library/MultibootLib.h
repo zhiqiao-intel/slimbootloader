@@ -118,38 +118,38 @@ typedef struct {
   UINT8   BootDeviceDrive;
 
   /* Valid if mi_flags sets MULTIBOOT_INFO_HAS_CMDLINE. */
-  UINT8  *Cmdline;
+  UINT32  Cmdline;
 
   /* Valid if mi_flags sets MULTIBOOT_INFO_HAS_MODS. */
   UINT32  ModsCount;
-  V_ADDR  ModsAddr;
+  UINT32  ModsAddr;
 
   /* Valid if mi_flags sets MULTIBOOT_INFO_HAS_{AOUT,ELF}_SYMS. */
   UINT32  ElfshdrNum;
   UINT32  ElfshdrSize;
-  V_ADDR  ElfshdrAddr;
+  UINT32  ElfshdrAddr;
   UINT32  ElfshdrShndx;
 
   /* Valid if mi_flags sets MULTIBOOT_INFO_HAS_MMAP. */
   UINT32  MmapLength;
-  V_ADDR  MmapAddr;
+  UINT32  MmapAddr;
 
   /* Valid if mi_flags sets MULTIBOOT_INFO_HAS_DRIVES. */
   UINT32  DrivesLength;
-  V_ADDR  DrivesAddr;
+  UINT32  DrivesAddr;
 
   /* Valid if mi_flags sets MULTIBOOT_INFO_HAS_CONFIG_TABLE. */
-  VOID   *UnusedConfigTable;
+  UINT32   UnusedConfigTable;
 
   /* Valid if mi_flags sets MULTIBOOT_INFO_HAS_LOADER_NAME. */
-  UINT8  *LoaderName;
+  UINT32  LoaderName;
 
   /* Valid if mi_flags sets MULTIBOOT_INFO_HAS_APM. */
-  VOID   *UnusedApmTable;
+  UINT32   UnusedApmTable;
 
   /* Valid if mi_flags sets MULTIBOOT_INFO_HAS_VBE. */
-  VOID   *UnusedVbeControlInfo;
-  VOID   *UnusedVbeModeInfo;
+  UINT32  UnusedVbeControlInfo;
+  UINT32  UnusedVbeModeInfo;
   UINT16  UnusedVbeMode;
   UINT16  UnusedVbeInterfaceSeg;
   UINT16  UnusedVbeInterfaceOff;
@@ -211,7 +211,7 @@ typedef struct {
 typedef struct {
   UINT32  Start;
   UINT32  End;
-  UINT8  *String;
+  UINT32  String;
   UINT32  Reserved;
 } MULTIBOOT_MODULE;
 

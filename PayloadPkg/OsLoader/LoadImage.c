@@ -755,6 +755,7 @@ UnloadLoadedImage (
   MULTIBOOT2_INFO            *Mb2Info;
   UINT32                      Index;
   UINT32                      Count;
+  MULTIBOOT_MMAP             *MmapAddr;
 
   if (LoadedImage == NULL) {
     return;
@@ -800,9 +801,10 @@ UnloadLoadedImage (
 
     // Free MmapAddr which is allocated in SetupMultibootInfo ()
     MbInfo = &MultiBootImage->MbInfo;
-    if ((MbInfo->MmapAddr != NULL) && (MbInfo->Flags & MULTIBOOT_INFO_HAS_MMAP)) {
-      FreePool (MbInfo->MmapAddr);
-      MbInfo->MmapAddr = NULL;
+    MmapAddr = (MULTIBOOT_MMAP *) (UINTN)MbInfo->MmapAddr;
+    if ((MmapAddr != NULL) && (MbInfo->Flags & MULTIBOOT_INFO_HAS_MMAP)) {
+      FreePool (MmapAddr);
+      MmapAddr = NULL;
     }
   }
 
