@@ -9,6 +9,13 @@
 #include "SblParameter.h"
 #include <UniversalPayload/SerialPortInfo.h>
 
+#define CMOS_EXTENDED_ADDREG        0x74
+#define CMOS_EXTENDED_DATAREG       0x75
+#define CMOS_EXTENDED_OFFSET_10     0x10
+#define CMOS_EXTENDED_OFFSET_17     0x17
+
+#define NVRAM_VALID_FLAG            0x12
+
 /**
   Decodes reset reason.
 
@@ -121,30 +128,27 @@ AppendBootDevices (
   return EFI_SUCCESS;
 }
 
-
 /**
-  Add Boot mode parameters to command line
+  Get Boot Target
 
-  This function will get boot mode data from NVRAM, and pass it to OS
-  kernel command line.
+  This function will get boot mode data from NVRAM, boot target
+  is aligned with the kernel sblbc
 
-  @param[out]    CommandLine       Command line for adding new parameters
-  @param[in]     MaxCmdSize        The max size of buffer CommandLine
+  @param[in]     BootTarget        the boot target
 
   @retval  EFI_SUCCESS             Add boot mode success
   @retval  Others                  Add boot mode failure
+
 **/
 EFI_STATUS
-AddBootModeCommandLine (
-  OUT     CHAR8             *CommandLine,
-  IN     UINT32             MaxCmdSize
+GetBootTarget (
+  UINT8                     *BootTarget
   )
 {
-  CHAR8                     ParamValue[64];
   UINT8                     Magic;
-  UINT8                     BootTarget;
+  UINT8                     target;
 
-  if (CommandLine == NULL) {
+  if (BootTarget == NULL) {
     return EFI_INVALID_PARAMETER;
   }
 
@@ -155,26 +159,24 @@ AddBootModeCommandLine (
   //
 
   // Check Magic value
-  IoWrite8 (0x74, 0x10);
-  Magic = IoRead8 (0x75);
+  IoWrite8 (CMOS_EXTENDED_ADDREG, CMOS_EXTENDED_OFFSET_10);
+  Magic = IoRead8 (CMOS_EXTENDED_DATAREG);
 
-  if (Magic != 0x12) {
+  if (Magic != NVRAM_VALID_FLAG) {
     DEBUG ((DEBUG_INFO, "CMOS msg invalid Magic [0x%x]\n", Magic));
-    BootTarget = 0;
+    target = 0;
   } else {
     // Read boot target
-    IoWrite8 (0x74, 0x17);
-    BootTarget  = IoRead8 (0x75);
-    BootTarget &= 0x1F;
+    IoWrite8 (CMOS_EXTENDED_ADDREG, CMOS_EXTENDED_OFFSET_17);
+    target  = IoRead8 (CMOS_EXTENDED_DATAREG);
+    target &= 0x1F;
 
     // Clear CMOS data by clear Magic field.
-    IoWrite8 (0x74, 0x10);
-    IoWrite8 (0x75, 0);
+    IoWrite8 (CMOS_EXTENDED_ADDREG, CMOS_EXTENDED_OFFSET_10);
+    IoWrite8 (CMOS_EXTENDED_DATAREG, 0);
   }
 
-  AsciiSPrint (ParamValue, sizeof (ParamValue), " boot=0x%x", BootTarget);
-  AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
-
+  *BootTarget = target;
   return EFI_SUCCESS;
 }
 
@@ -406,14 +408,6 @@ AddSblCommandLine (
       AsciiSPrint (ParamValue, sizeof (ParamValue), " serial_regwidth=0x%x", SerialPortInfo->RegisterStride);
       AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
     }
-  }
-
-  //
-  // Add boot mode command line
-  //
-  Status = AddBootModeCommandLine (CommandLine, MaxCmdSize);
-  if (EFI_ERROR (Status)) {
-    return Status;
   }
 
   *CommandLineSize = (UINT32)AsciiStrLen (CommandLine);

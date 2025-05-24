@@ -93,6 +93,15 @@
 
 #define PLD_EXTRA_MOD_RTCM       SIGNATURE_32('R', 'T', 'C', 'M')
 
+typedef enum reboot_target {
+  REBOOT_TARGET_SBL_FASTBOOT = 0x01,
+  REBOOT_TARGET_ELK = 0x02,
+  REBOOT_TARGET_CRASHMODE = 0x03,
+  REBOOT_TARGET_DNX = 0x04,
+  REBOOT_TARGET_UEFI = 0x11,
+  REBOOT_TARGET_AUTO = 0x12,
+} reboot_target_t;
+
 typedef struct {
   UINT32       Pos;
   UINT32       Len;

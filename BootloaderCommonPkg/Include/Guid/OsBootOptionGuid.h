@@ -21,6 +21,7 @@
 #define BOOT_FLAGS_PREOS           BIT2
 #define BOOT_FLAGS_EXTRA           BIT3
 #define BOOT_FLAGS_MENDER          BIT4
+#define BOOT_FLAGS_SBL_FASTBOOT    BIT5
 
 // This bit is used dynamically.
 #define LOAD_IMAGE_FROM_BACKUP     BIT7

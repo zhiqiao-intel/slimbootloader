@@ -41,4 +41,20 @@ AddSblCommandLine (
   IN OUT RESERVED_CMDLINE_DATA  *ReservedCmdlineData
   );
 
+/**
+  Get Boot Target
+
+  This function will get boot mode data from NVRAM, boot target
+  is aligned with the kernel sblbc
+
+  @param[in]     BootTarget        the boot target
+
+  @retval  EFI_SUCCESS             Add boot mode success
+  @retval  Others                  Add boot mode failure
+
+**/
+EFI_STATUS
+GetBootTarget (
+  UINT8                     *BootTarget
+  );
 #endif
