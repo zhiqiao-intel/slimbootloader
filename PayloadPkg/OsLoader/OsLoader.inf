@@ -93,6 +93,7 @@
   gFlashMapInfoGuid
   gSeedListInfoHobGuid
   gLoaderMpCpuTaskInfoGuid
+  gUniversalPayloadSerialPortInfoGuid
 
 [Pcd]
   gEfiMdePkgTokenSpaceGuid.PcdPciExpressBaseAddress
