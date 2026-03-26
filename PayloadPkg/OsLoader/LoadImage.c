@@ -165,7 +165,7 @@ GetBootImageFromRawPartition (
     return EFI_OUT_OF_RESOURCES;
   }
 
-  Address =  LogicBlkDev.StartBlock + LbaAddr;
+  Address =  LogicBlkDev.StartBlock * BlockSize - PcdGet32(PcdFlashBaseAddress) + LbaAddr;
 
   Status = MediaReadBlocks (
              BootOption->HwPart,
@@ -225,7 +225,7 @@ GetBootImageFromRawPartition (
   //
   // Read the rest of the Container image into the buffer
   //
-  Address =  LogicBlkDev.StartBlock + LbaAddr + AlignedHeaderBlkCnt;
+  Address =  LogicBlkDev.StartBlock * BlockSize - PcdGet32(PcdFlashBaseAddress) + LbaAddr + AlignedHeaderSize;
 
   if (AlignedImageSize <= AlignedHeaderSize) {
     DEBUG((DEBUG_ERROR, "Invalid image size (0x%x) from header, which is smaller than header size (0x%x)\n", AlignedImageSize, AlignedHeaderSize));

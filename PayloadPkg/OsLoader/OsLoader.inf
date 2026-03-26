@@ -45,6 +45,7 @@
   IntelFsp2Pkg/IntelFsp2Pkg.dec
   PayloadPkg/PayloadPkg.dec
   Platform/CommonBoardPkg/CommonBoardPkg.dec
+  BootloaderCorePkg/BootloaderCorePkg.dec
 
 [LibraryClasses]
   BaseLib
@@ -119,6 +120,7 @@
   gPlatformCommonLibTokenSpaceGuid.PcdMultibootSupportEnabled
   gPlatformCommonLibTokenSpaceGuid.PcdMultiboot2SupportEnabled
   gPayloadTokenSpaceGuid.PcdShellEnabled
+  gPlatformModuleTokenSpaceGuid.PcdFlashBaseAddress
 
 [Depex]
   TRUE
