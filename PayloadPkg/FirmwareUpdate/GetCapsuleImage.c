@@ -17,6 +17,7 @@
 #include <Library/HobLib.h>
 #include <Library/MediaAccessLib.h>
 #include <Library/BootloaderCommonLib.h>
+#include <Library/AbSupportLib.h>
 #include <Library/CryptoLib.h>
 #include <Library/FirmwareUpdateLib.h>
 #include <Library/ConfigDataLib.h>
@@ -298,6 +299,17 @@ GetCapsuleFromRawPartition (
   return EFI_SUCCESS;
 }
 
+EFI_STATUS
+EFIAPI
+ParseAbSlot (
+  IN  OS_BOOT_OPTION      *OsBootOption,
+  IN  EFI_HANDLE           HwPartHandle
+  );
+
+OS_BOOT_OPTION_LIST *
+GetOsImageList (
+  VOID
+  );
 
 /**
   Get capsule image for firmware update.
@@ -329,6 +341,9 @@ LoadCapsuleImage (
   EFI_HANDLE          HwPartHandle;
   CHAR16              FileName[MAX_FILE_LEN];
   EFI_HANDLE          FileHandle;
+  OS_BOOT_OPTION_LIST *OsBootOptionList;
+  OS_BOOT_OPTION      OsBootOption;
+  UINT8               Idx;
 
 
   if ((CapsuleImage == NULL) || (CapsuleImageSize == NULL)) {
@@ -347,6 +362,24 @@ LoadCapsuleImage (
   Status = FindBootPartition (CapsuleInfo, &HwPartHandle);
   if (EFI_ERROR (Status)) {
     goto Done;
+  }
+
+  //
+  // Parse A/B slot info from MISC partition and adjust capsule SwPart accordingly.
+  //
+  OsBootOptionList = GetOsImageList ();
+  if (OsBootOptionList != NULL) {
+    for (Idx = 0; Idx < OsBootOptionList->OsBootOptionCount; Idx++) {
+      if ((OsBootOptionList->OsBootOption[Idx].BootFlags & BOOT_FLAGS_MISC) != 0) {
+        CopyMem (&OsBootOption, &OsBootOptionList->OsBootOption[Idx], sizeof (OS_BOOT_OPTION));
+        ParseAbSlot (&OsBootOption, HwPartHandle);
+        if ((OsBootOption.BootFlags & LOAD_IMAGE_FROM_BACKUP) != 0) {
+          CapsuleInfo->SwPart += 1;
+          DEBUG ((DEBUG_INFO, "Backup slot active, capsule SwPart adjusted to %d\n", CapsuleInfo->SwPart));
+        }
+        break;
+      }
+    }
   }
 
   //
@@ -458,6 +491,42 @@ Done:
   }
 
   return Status;
+}
+
+/**
+  Parse A/B slot info from MISC partition.
+
+  This function gets A/B slot info from MISC partition and sets
+  LOAD_IMAGE_FROM_BACKUP in OsBootOption->BootFlags if backup slot
+  is active.
+
+  @param[in]  OsBootOption      OS boot option to use for MISC partition lookup.
+  @param[in]  HwPartHandle      Detected hardware partition handle.
+
+  @retval  EFI_SUCCESS          BootSlot is parsed successfully.
+
+**/
+EFI_STATUS
+EFIAPI
+ParseAbSlot (
+  IN  OS_BOOT_OPTION      *OsBootOption,
+  IN  EFI_HANDLE           HwPartHandle
+  )
+{
+  INT32           BootSlot;
+
+  ASSERT (OsBootOption != NULL);
+
+  //
+  // Get boot image A/B info.
+  //
+  BootSlot = GetBootSlot (OsBootOption, HwPartHandle);
+  DEBUG ((DEBUG_INFO, "BootSlot = 0x%x\n", BootSlot));
+  if (BootSlot == 1) {
+    OsBootOption->BootFlags |= LOAD_IMAGE_FROM_BACKUP;
+  }
+
+  return EFI_SUCCESS;
 }
 
 
