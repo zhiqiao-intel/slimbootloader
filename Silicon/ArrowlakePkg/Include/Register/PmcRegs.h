@@ -330,7 +330,7 @@
 #define B_PMC_PWRM_GEN_PMCON_A_ALLOW_L1LOW_OPI_ON           BIT17                       ///< Allow L1.LOW Entry with OPI Voltage On
 #define B_PMC_PWRM_GEN_PMCON_A_SUS_PWR_FLR                  BIT16                       ///< SUS Well Power Failure
 #define B_PMC_PWRM_GEN_PMCON_A_PME_B0_S5_DIS                BIT15                       ///< PME B0 S5 Disable
-#define B_PMC_PWRM_GEN_PMCON_A_PF                           BIT14                       ///< PWR_FLR
+#define B_PMC_PWRM_GEN_PMCON_A_PWR_FLR                      BIT14                       ///< PWR_FLR
 #define B_PMC_PWRM_GEN_PMCON_A_ALLOW_L1LOW_BCLKREQ_ON       BIT13                       ///< Allow L1.LOW Entry with CPU BCLK REQ Asserted
 #define B_PMC_PWRM_GEN_PMCON_A_DIS_SLP_X_STRCH_SUS_UP       BIT12                       ///< Disable SLP_X Stretching After SUS Well Power Up
 #define B_PMC_PWRM_GEN_PMCON_A_HOST_RST_STS                 BIT9                        ///< Host Reset Status

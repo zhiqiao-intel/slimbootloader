@@ -658,7 +658,8 @@ DEBUG_CODE_END();
     PlatformFeaturesInit ();
     VariableInitialize ();
     RtcInit ();
-
+    UpdateResetReason ();
+    DEBUG ((DEBUG_INFO, "ResetReason = 0x%x\n",GetResetReason()));
     DEBUG ((DEBUG_INFO, "Boot Mode .... %d\n",GetBootMode()));
     break;
   case PreMemoryInit:

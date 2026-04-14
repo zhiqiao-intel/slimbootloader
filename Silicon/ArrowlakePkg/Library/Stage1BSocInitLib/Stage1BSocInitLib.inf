@@ -35,3 +35,4 @@
   SpiFlashLib
 
 [Pcd]
+  gEfiMdePkgTokenSpaceGuid.PcdPciExpressBaseAddress

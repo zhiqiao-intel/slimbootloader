@@ -46,7 +46,7 @@ GetResetReasonStr (
   } else if ((ResetReason & ResetPowerOn) != 0) {
     return "power-on";
   } else if ((ResetReason & ResetUnknown) != 0) {
-    return "unknown";
+    return "power_on";
   } else {
     return "unspecified";
   }
