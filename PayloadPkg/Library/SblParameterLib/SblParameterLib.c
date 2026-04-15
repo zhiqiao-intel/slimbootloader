@@ -410,6 +410,12 @@ AddSblCommandLine (
     }
   }
 
+  //
+  // Add secure boot info
+  //
+  AsciiSPrint (ParamValue, sizeof (ParamValue), " SecureBoot=%x", FeaturePcdGet (PcdVerifiedBootEnabled));
+  AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+
   *CommandLineSize = (UINT32)AsciiStrLen (CommandLine);
 
   return Status;
