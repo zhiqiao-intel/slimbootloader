@@ -148,7 +148,7 @@ GetCurrentBootOption (
   }
 
   // Give another chance like crashmode if ResetReason has non-cold boot reason
-  Data8 = (UINT8)~(ResetCold | ResetPowerOn | ResetGlobal | ResetWakeS3 | ResetWakeS4);
+  Data8 = (UINT8)~(ResetCold | ResetPowerOn | ResetGlobal | ResetWakeS3 | ResetWakeS4 | ResetUnknown);
   if ((OsBootOptionList->ResetReason & Data8) == 0) {
     GetBootTarget(&BootTarget);
     if (BootTarget != 0) {

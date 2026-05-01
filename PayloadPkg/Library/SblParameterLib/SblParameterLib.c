@@ -147,6 +147,7 @@ GetBootTarget (
 {
   UINT8                     Magic;
   UINT8                     target;
+  UINT8                     Key;
 
   if (BootTarget == NULL) {
     return EFI_INVALID_PARAMETER;
@@ -174,6 +175,16 @@ GetBootTarget (
     // Clear CMOS data by clear Magic field.
     IoWrite8 (CMOS_EXTENDED_ADDREG, CMOS_EXTENDED_OFFSET_10);
     IoWrite8 (CMOS_EXTENDED_DATAREG, 0);
+  }
+
+  DEBUG ((DEBUG_INIT, "Press Key 'f' or 'F' for sbl fastboot mode\n"));
+  if (ConsolePoll ()) {
+        if (ConsoleRead (&Key, 1) > 0) {
+            if ((Key == 'f') || (Key == 'F')) {
+                target = REBOOT_TARGET_SBL_FASTBOOT;
+                DEBUG ((DEBUG_INIT, "Force boot target to fastboot mode\n"));
+            }
+        }
   }
 
   *BootTarget = target;
