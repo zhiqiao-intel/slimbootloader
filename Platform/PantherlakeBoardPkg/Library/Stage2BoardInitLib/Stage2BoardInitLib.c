@@ -529,6 +529,24 @@ IgdOpRegionPlatformInit (
   }
 }
 
+VOID BoardInit_PrePayloadLoading_Workaround (
+    VOID
+    )
+{
+  #define R_XDCI_MEM_APBFC_U3PMU_CFG6             0x10F820
+  UINTN PciAddress = MM_PCI_ADDRESS (0, PCI_DEVICE_NUMBER_PCH_XDCI, PCI_FUNCTION_NUMBER_PCH_XDCI, 0);
+  UINT64 MmioBase = 0;
+
+  if (MmioRead32 (PciAddress + PCI_COMMAND_OFFSET) & EFI_PCI_COMMAND_MEMORY_SPACE) {
+    MmioBase  = LShiftU64 (MmioRead32 (PciAddress + PCI_BASE_ADDRESSREG_OFFSET + 4), 32);
+    MmioBase += (MmioRead32 (PciAddress + PCI_BASE_ADDRESSREG_OFFSET) & 0xFFFFFFF0);
+  }
+
+  if (MmioBase != 0) {
+    MmioAnd16 (MmioBase + R_XDCI_MEM_APBFC_U3PMU_CFG6, (UINT16)~(BIT1));
+  }
+}
+
 /**
   Board specific hook points.
 
@@ -676,6 +694,7 @@ BoardInit (
     /// Initialize the IGD OpRegion
     ///
     IgdOpRegionPlatformInit ();
+    BoardInit_PrePayloadLoading_Workaround();
     ///
     /// Initialize Txt
     ///
