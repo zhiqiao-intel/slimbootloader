@@ -313,6 +313,8 @@ UpdateFspConfig (
   Fspmcfg->RMTBIT                   = 0x0;
   Fspmcfg->DATAPILIN                = 0x1;
 
+  Fspmcfg->DisableMrcRetraining     = 0x1;
+
   //Pcie
   Fspmcfg->PcieRpEnableMask     = MemCfgData->PcieRpEnableMask;
   CopyMem (Fspmcfg->PcieClkSrcUsage,       MemCfgData->PcieClkSrcUsage,       sizeof(MemCfgData->PcieClkSrcUsage));
