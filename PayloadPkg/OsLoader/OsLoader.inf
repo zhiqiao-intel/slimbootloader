@@ -85,6 +85,7 @@
   SynchronizationLib
   MpServiceLib
   ConsoleInLib
+  TimeStampLib
 
 [Guids]
   gOsConfigDataGuid

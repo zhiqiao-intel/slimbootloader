@@ -11,6 +11,7 @@
 #include <Library/LiteFvLib.h>
 #include <Library/PartitionLib.h>
 #include <Library/TimerLib.h>
+#include <Library/TimeStampLib.h>
 #include <Library/FileSystemLib.h>
 #include <Library/PayloadMemoryAllocationLib.h>
 #include <Library/DebugPrintErrorLevelLib.h>
