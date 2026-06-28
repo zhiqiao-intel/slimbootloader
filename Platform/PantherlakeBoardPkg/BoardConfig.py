@@ -195,7 +195,9 @@ class Board(BaseBoard):
             self.REDUNDANT_SIZE       = self.UCODE_SIZE + self.STAGE2_SIZE + self.STAGE1B_SIZE + \
                                         self.FWUPDATE_SIZE + self.CFGDATA_SIZE + self.KEYHASH_SIZE
 
-        self.SIIPFW_SIZE = 0x1000
+        self.SIIPFW_SIZE            = 0x1000
+        self.SPI_CONTAINER1_SIZE    = 0x200000
+        self.SPI_CONTAINER2_SIZE    = 0x0
 
         if self._SMBIOS_YAML_FILE:
             self.SIIPFW_SIZE += 0x1000
@@ -241,7 +243,7 @@ class Board(BaseBoard):
                     # use setattr() to avoid matching release.py regex
                     setattr(self, 'ENABLE_TCC', 1)
 
-        self.NON_REDUNDANT_SIZE   = 0x3BF000 + self.SIIPFW_SIZE + self.FUSA_SIZE
+        self.NON_REDUNDANT_SIZE   = 0x3BF000 + self.SIIPFW_SIZE + self.FUSA_SIZE + self.SPI_CONTAINER1_SIZE + self.SPI_CONTAINER2_SIZE
         self.NON_VOLATILE_SIZE    = 0x001000
         self.SLIMBOOTLOADER_SIZE  = (self.TOP_SWAP_SIZE + self.REDUNDANT_SIZE) * 2 + \
                                     self.NON_REDUNDANT_SIZE + self.NON_VOLATILE_SIZE
@@ -552,6 +554,8 @@ class Board(BaseBoard):
         fwu_flag = 0 if self.ENABLE_FWU else STITCH_OPS.MODE_FILE_IGNOR
         diagnosticacm_flag = 0 if self.DIAGNOSTICACM_SIZE > 0 else STITCH_OPS.MODE_FILE_IGNOR
         cfg_flag = 0 if len(self._CFGDATA_EXT_FILE) > 0 and self.CFGDATA_REGION_TYPE == FLASH_REGION_TYPE.BIOS else STITCH_OPS.MODE_FILE_IGNOR
+        container1_flag = 0 if self.SPI_CONTAINER1_SIZE > 0 else STITCH_OPS.MODE_FILE_IGNOR
+        container2_flag = 0 if self.SPI_CONTAINER2_SIZE > 0 else STITCH_OPS.MODE_FILE_IGNOR
 
         if len(self._CFGDATA_EXT_FILE) > 0 and self.CFGDATA_REGION_TYPE == FLASH_REGION_TYPE.PLATFORMDATA:
             img_list.extend ([
@@ -574,6 +578,8 @@ class Board(BaseBoard):
 
         non_redundant_comp.extend ([
                 ('SIIPFW.bin'   ,  ''        , self.SIIPFW_SIZE,   STITCH_OPS.MODE_FILE_PAD, STITCH_OPS.MODE_POS_TAIL),
+                ('SPI_CONTAINER2.bin' ,  '' , self.SPI_CONTAINER2_SIZE, STITCH_OPS.MODE_FILE_PAD | container2_flag, STITCH_OPS.MODE_POS_TAIL),
+                ('SPI_CONTAINER1.bin' ,  '' , self.SPI_CONTAINER1_SIZE, STITCH_OPS.MODE_FILE_PAD | container1_flag, STITCH_OPS.MODE_POS_TAIL),
                 ('VARIABLE.bin' ,  ''        , self.VARIABLE_SIZE, STITCH_OPS.MODE_FILE_NOP, STITCH_OPS.MODE_POS_TAIL),
                 ('MRCDATA.bin'  ,  ''        , self.MRCDATA_SIZE,  STITCH_OPS.MODE_FILE_NOP, STITCH_OPS.MODE_POS_TAIL),
                 ('EPAYLOAD.bin',   ''        , self.EPAYLOAD_SIZE, STITCH_OPS.MODE_FILE_PAD, STITCH_OPS.MODE_POS_TAIL),
