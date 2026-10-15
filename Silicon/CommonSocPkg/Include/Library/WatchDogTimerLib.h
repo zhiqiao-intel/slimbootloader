@@ -136,6 +136,15 @@ IsUpdateTriggered (
   );
 
 /**
+  Set FW update trigger.
+**/
+VOID
+EFIAPI
+SetUpdateTrigger (
+  VOID
+  );
+
+/**
   Clear FW update trigger.
 **/
 VOID
