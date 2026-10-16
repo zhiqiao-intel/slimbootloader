@@ -654,6 +654,29 @@ GetCapsuleImage (
     }
   }
 
+  if (EFI_ERROR (Status) && (CapsuleInfo->DevType != OsBootDeviceUsb)) {
+    CAPSULE_INFO_CFG_DATA  UsbCapsuleInfo;
+
+    DEBUG ((DEBUG_INIT, "Capsule not found on %a, retry with first USB disk and /boot/FwuImage.bin\n",
+      GetBootDeviceNameString (CapsuleInfo->DevType)));
+
+    CopyMem (&UsbCapsuleInfo, CapsuleInfo, sizeof (UsbCapsuleInfo));
+    UsbCapsuleInfo.DevType = OsBootDeviceUsb;
+    UsbCapsuleInfo.HwPart = 0;
+    UsbCapsuleInfo.SwPart = 0;
+
+    Status = InitBootDevice (&UsbCapsuleInfo);
+    if (!EFI_ERROR (Status)) {
+      Status = LoadCapsuleImage (&UsbCapsuleInfo, CapsuleImage, CapsuleImageSize);
+    }
+
+    if (!EFI_ERROR (Status)) {
+      DEBUG ((DEBUG_INFO, "Capsule Image found via USB fallback, ImageSize=0x%x\n", *CapsuleImageSize));
+      DEBUG ((DEBUG_INFO, "First 256Bytes of USB-fallback capsule image\n"));
+      DumpHex (2, 0, 256, (VOID *)*CapsuleImage);
+    }
+  }
+
   return Status;
 }
 
