@@ -12,7 +12,7 @@
 
 #pragma pack(1)
 
-#define MAX_FILE_PATH_LEN          16
+#define MAX_FILE_PATH_LEN          32
 #define MAX_EXTRA_IMAGE_NUM        4
 #define MAX_BOOT_OPTION_ENTRY      32
 
