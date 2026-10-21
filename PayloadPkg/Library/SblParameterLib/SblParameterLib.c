@@ -177,12 +177,16 @@ GetBootTarget (
     IoWrite8 (CMOS_EXTENDED_DATAREG, 0);
   }
 
-  DEBUG ((DEBUG_INIT, "Press Key 'f' or 'F' for sbl fastboot mode\n"));
+  DEBUG ((DEBUG_INIT, "Press Key 'f' for sbl_fb and 'u' for sbl_ub\n"));
   if (ConsolePoll ()) {
         if (ConsoleRead (&Key, 1) > 0) {
             if ((Key == 'f') || (Key == 'F')) {
                 target = REBOOT_TARGET_SBL_FASTBOOT;
                 DEBUG ((DEBUG_INIT, "Force boot target to fastboot mode\n"));
+            }
+            if ((Key == 'u') || (Key == 'U')) {
+                target = REBOOT_TARGET_SBL_UBUNTU;
+                DEBUG ((DEBUG_INIT, "Force boot target to ubuntu mode\n"));
             }
         }
   }

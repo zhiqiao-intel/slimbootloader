@@ -148,7 +148,7 @@ GetCurrentBootOption (
   }
 
   // Give another chance like crashmode if ResetReason has non-cold boot reason
-  Data8 = (UINT8)~(ResetCold | ResetPowerOn | ResetGlobal | ResetWakeS3 | ResetWakeS4 | ResetUnknown);
+  Data8 = (UINT8)~(ResetCold | ResetWarm |ResetPowerOn | ResetGlobal | ResetWakeS3 | ResetWakeS4 | ResetUnknown);
   if ((OsBootOptionList->ResetReason & Data8) == 0) {
     GetBootTarget(&BootTarget);
     if (BootTarget != 0) {
@@ -157,6 +157,9 @@ GetCurrentBootOption (
       switch (BootTarget) {
         case REBOOT_TARGET_SBL_FASTBOOT:
           bootflag = BOOT_FLAGS_SBL_FASTBOOT;
+          break;
+        case REBOOT_TARGET_SBL_UBUNTU:
+          bootflag = BOOT_FLAGS_SBL_UBUNTU;
           break;
         default:
           break;
