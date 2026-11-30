@@ -10,3 +10,4 @@ MeteorlakePkg/Include/MemInfoHob.h
 KaseyvillePkg/Include/IioPcieConfigUpd.h
 KaseyvillePkg/Include/IioUniversalDataHob.h
 KaseyvillePkg/Actm/*.bin
+Silicon/PantherlakePkg/Ptl/Fsp/MemInfoHob.h
