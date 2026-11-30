@@ -15,3 +15,5 @@ ResetVector.*.raw
 /PayloadPkg/Library/UiSetupLib/UiDescData.h
 PayloadModPkg
 /BootloaderCommonPkg/Library/IppCrypto2Lib/ipp-crypto/
+SlimBootloader_ptl.bin
+sbl_ifwi_ptl.bin

@@ -362,6 +362,25 @@ class Board(BaseBoard):
                 # Write to generated final dlt file
                 output_cfg_dlt_file = os.path.join(build._fv_dir, dlt_file)
                 open(output_cfg_dlt_file, 'w').write(lines)
+        if phase == 'post-build:after':
+            plt_dir = os.environ['WORKSPACE']
+            stitch_ifwi_build_script = os.path.abspath(os.path.join(plt_dir, 'SblOpen/Platform/PantherlakeBoardPkg/Script', 'StitchIfwi.py'))
+            ifwi_dir = os.path.abspath(os.path.join(plt_dir, 'Stitching'))
+            key_dir = os.path.abspath(os.path.join(plt_dir, 'SblKeys')) 
+            output_path = os.path.abspath(os.path.join(plt_dir, 'Outputs'))
+            slb_bl_file = os.path.abspath(os.path.join(output_path, 'ptl', 'Stitch_Components.zip'))
+            ifwi_config = os.path.abspath(os.path.join(plt_dir, 'SblOpen/Platform/PantherlakeBoardPkg/Script', 'StitchIfwiConfig_ptl.py'))
+            stitch_cmd = ["python", stitch_ifwi_build_script,'-p','ptl','-w',ifwi_dir,'-s',slb_bl_file,'-b','fvme','-o','rvp3_lp5','-c',ifwi_config,'-t','ptt']
+            SblOpen_path = os.path.abspath(os.path.join(plt_dir, 'SblOpen')) 
+            generated_sbl = os.path.abspath(os.path.join(SblOpen_path, 'sbl_ifwi_ptl.bin'))
+            if self.RELEASE_MODE:
+                sbl_version = self.VERINFO_IMAGE_ID + str(self.VERINFO_PROJ_MAJOR_VER) + str(self.VERINFO_PROJ_MINOR_VER) + "_RELEASE.bin"
+            else:
+                sbl_version = self.VERINFO_IMAGE_ID + str(self.VERINFO_PROJ_MAJOR_VER) + str(self.VERINFO_PROJ_MINOR_VER) + "_DEBUG.bin"
+            sbl_file_name = os.path.abspath(os.path.join(output_path, sbl_version))
+            x = subprocess.call(stitch_cmd)
+            shutil.copy(generated_sbl, sbl_file_name)
+            print("sbl_version:",sbl_version)
 
     def GetPlatformDsc (self, BuildPkgName = "BootLoaderCorePkg"):
         dsc = {}
