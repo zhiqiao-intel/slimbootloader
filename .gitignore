@@ -14,3 +14,4 @@ ResetVector.*.raw
 /PayloadPkg/PayloadBins
 /PayloadPkg/Library/UiSetupLib/UiDescData.h
 PayloadModPkg
+/BootloaderCommonPkg/Library/IppCrypto2Lib/ipp-crypto/
