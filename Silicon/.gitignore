@@ -3,6 +3,7 @@ FspDbg.bin
 FspRel.bin
 Fsp*.h
 *.mcb
+MemInfoHob.h
 ElkhartlakePkg/Include/MemInfoHob.h
 FSP_License.pdf
 AlderlakePkg/*/Include/MemInfoHob.h
@@ -10,4 +11,3 @@ MeteorlakePkg/Include/MemInfoHob.h
 KaseyvillePkg/Include/IioPcieConfigUpd.h
 KaseyvillePkg/Include/IioUniversalDataHob.h
 KaseyvillePkg/Actm/*.bin
-Silicon/PantherlakePkg/Ptl/Fsp/MemInfoHob.h
