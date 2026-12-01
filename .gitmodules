@@ -1,3 +1,4 @@
 [submodule "BootloaderCommonPkg/Library/IppCrypto2Lib/ipp-crypto"]
 	path = BootloaderCommonPkg/Library/IppCrypto2Lib/ipp-crypto
-	url = https://github.com/intel/ipp-crypto.git
+	url = https://github.com/intel-sandbox/cryptography-primitives.git
+	branch = hy_ptl
