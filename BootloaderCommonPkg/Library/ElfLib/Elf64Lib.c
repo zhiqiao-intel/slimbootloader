@@ -235,8 +235,9 @@ LoadElf64Image (
     //
     // Check bounds for file read and memory write
     //
-    if (ProgramHdr->p_offset > ElfCt->FileSize ||
-        ProgramHdr->p_filesz > (ElfCt->FileSize - ProgramHdr->p_offset) ||
+    if (((ProgramHdr->p_filesz != 0) &&
+       (ProgramHdr->p_offset > ElfCt->FileSize ||
+        ProgramHdr->p_filesz > (ElfCt->FileSize - ProgramHdr->p_offset))) ||
         ProgramHdr->p_paddr < (UINTN)ElfCt->PreferredImageAddress ||
         Delta > (ElfCt->ImageSize) ||
         ProgramHdr->p_memsz > (ElfCt->ImageSize - Delta) ||
@@ -246,7 +247,9 @@ LoadElf64Image (
       return EFI_INVALID_PARAMETER;
     }
 
-    CopyMem (ElfCt->ImageAddress + Delta, ElfCt->FileBase + (UINTN) ProgramHdr->p_offset, (UINTN) ProgramHdr->p_filesz);
+    if (ProgramHdr->p_filesz != 0) {
+      CopyMem (ElfCt->ImageAddress + Delta, ElfCt->FileBase + (UINTN) ProgramHdr->p_offset, (UINTN) ProgramHdr->p_filesz);
+    }
     ZeroMem (ElfCt->ImageAddress + Delta + (UINTN) ProgramHdr->p_filesz, (UINTN) (ProgramHdr->p_memsz - ProgramHdr->p_filesz));
   }
 
