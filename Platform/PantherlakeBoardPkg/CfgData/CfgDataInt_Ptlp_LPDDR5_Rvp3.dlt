@@ -125,6 +125,7 @@ SILICON_CFG_DATA.AtomTurboRatioLimitNumCore     | {0x04, 0x08, 0x0C, 0x04, 0x06,
 SILICON_CFG_DATA.PchPmSlpSusMinAssert           | 0x0
 SILICON_CFG_DATA.PchPmSlpS3MinAssert            | 0x0
 SILICON_CFG_DATA.UsbTcPortEn                    | 0x02
+SILICON_CFG_DATA.XdciEnable                     | 0x1
 SILICON_CFG_DATA.EcAvailable                    | 0
 
 POWER_CFG_DATA.TurboMode                        | 1
