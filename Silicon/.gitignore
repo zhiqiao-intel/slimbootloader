@@ -1,4 +1,3 @@
-*.mcb
 ElkhartlakePkg/Include/MemInfoHob.h
 AlderlakePkg/*/Include/MemInfoHob.h
 MeteorlakePkg/Include/MemInfoHob.h

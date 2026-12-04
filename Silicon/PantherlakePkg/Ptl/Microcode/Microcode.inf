@@ -14,11 +14,4 @@
   VERSION_STRING       = 1.0
 
 [Sources]
-  m_94_c06c1_0000011c.mcb # uCode PTL-P/H B0 PTL-U G0 (CPUID c06c1) Version
-
-[UserExtensions.SBL."CloneRepo"]
-  REPO   = https://github.com/slimbootloader/firmwareblob.git
-  COMMIT = 5d439021ae6278d59e34af9d3893833ad91305e0
-
-[UserExtensions.SBL."CopyList"]
-  Microcode/PantherLake/m_94_c06c1_0000011c.pdb  : Silicon/PantherlakePkg/Ptl/Microcode/m_94_c06c1_0000011c.mcb
+  m_94_c06c1_0000011f.mcb # uCode PTL-P/H B0 PTL-U G0 (CPUID c06c1) Version
