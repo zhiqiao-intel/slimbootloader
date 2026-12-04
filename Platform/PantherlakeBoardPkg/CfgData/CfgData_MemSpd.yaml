@@ -23,7 +23,7 @@
       help         : >
                      Pointer to SPD data in Memory
       length       : 0x200
-      value        : {FILE: Spd_Data_Ptlp_LPDDR5_Rvp3.bin}
+      value        : {FILE: Spd_Data_Ptlp_LPDDR5_Rvp3.bin} # 8500MT/s LPDDR5x 315b 16Gb die, DDP 1Rx16, 4GB size per package
 
 - MEM_SPD1_CFG_DATA :
   - !expand { CFGHDR_TMPL : [ MEM_SPD1_CFG_DATA, 0x8F1, 0, 0 ] }
@@ -36,7 +36,7 @@
       help         : >
                      Pointer to SPD data in Memory
       length       : 0x200
-      value        : {FILE: Spd_Data_Ptlp_LPDDR5_Rvp1.bin}
+      value        : {FILE: Spd_Data_Ptlp_LPDDR5_Rvp1.bin} # 7500MT/s LPDDR5x 315b 16Gb die, DDP 1Rx16, 4GB size per package
 
 - MEM_SPD2_CFG_DATA :
   - !expand { CFGHDR_TMPL : [ MEM_SPD2_CFG_DATA, 0x8F2, 0, 0 ] }

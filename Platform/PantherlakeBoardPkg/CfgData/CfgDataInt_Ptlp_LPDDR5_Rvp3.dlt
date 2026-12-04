@@ -13,13 +13,17 @@
 # Delta configuration values for platform ID 0x3
 #
 PLATFORMID_CFG_DATA.PlatformId                  | 0x3
-PLAT_NAME_CFG_DATA.PlatformName                 | 'PtlpRvp3'
-GEN_CFG_DATA.PayloadId                          | ''
+PLAT_NAME_CFG_DATA.PlatformName                 | 'PtlpHY'
+GEN_CFG_DATA.PayloadId                          | 'UEFI'
 GEN_CFG_DATA.VbtImageId                         | 1
 GEN_CFG_DATA.BootToShell                        | 0
 
 # FIPS mode enablement feature
 FEATURES_CFG_DATA.Features.MeFipsMode           | 0
+FEATURES_CFG_DATA.Features.S0ix                 | 0
+FEATURES_CFG_DATA.Features.Sio                  | 0
+FEATURES_CFG_DATA.Features.MeasuredBoot         | 0
+
 
 # TCC mode enablement
 TCC_CFG_DATA.TccEnable                          | 0
@@ -28,19 +32,25 @@ TCC_CFG_DATA.TccEnable                          | 0
 FEATURES_CFG_DATA.Features.TxtEnabled           | 0
 
 #FSPM UPD
+
+#Select which SPD data
+#SPD 0 - 7500MT/s LPDDR5x 315b 16Gb die, DDP 1Rx16, 4GB size per package
+#SPD 1 - 8500MT/s LPDDR5x 315b 16Gb die, DDP 1Rx16, 4GB size per package
+
 MEMORY_CFG_DATA.SpdDataSel000                   | 1
 MEMORY_CFG_DATA.SpdDataSel010                   | 1
 MEMORY_CFG_DATA.SpdDataSel020                   | 1
 MEMORY_CFG_DATA.SpdDataSel030                   | 1
 MEMORY_CFG_DATA.SpdDataSel100                   | 1
-MEMORY_CFG_DATA.SpdDataSel101                   | 0
 MEMORY_CFG_DATA.SpdDataSel110                   | 1
 MEMORY_CFG_DATA.SpdDataSel120                   | 1
 MEMORY_CFG_DATA.SpdDataSel130                   | 1
+
 MEMORY_CFG_DATA.SpdAddressTable                 | { 0x0, 0x0, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+
 MEMORY_CFG_DATA.MrcFastBoot                     | 1
 MEMORY_CFG_DATA.DqPinsInterleaved               | 0
-MEMORY_CFG_DATA.PchHdaEnable                    | 1
+MEMORY_CFG_DATA.PchHdaEnable                    | 0
 MEMORY_CFG_DATA.PchHdaDspEnable                 | 1
 MEMORY_CFG_DATA.PchHdaAudioLinkHdaEnable        | 0
 MEMORY_CFG_DATA.DmiGen3DsPortRxPreset           | {0x01,0x01,0x01,0x01,0x01,0x01,0x01,0x02}
@@ -65,7 +75,7 @@ MEMORY_CFG_DATA.Lp5SplitACTEnable               | 0
 MEMORY_CFG_DATA.Disable2CycleBypass             | 0
 MEMORY_CFG_DATA.FClkFrequency                   | 0
 MEMORY_CFG_DATA.TcssPort0                       | 0
-MEMORY_CFG_DATA.TcssPort1                       | 0
+MEMORY_CFG_DATA.TcssPort1                       | 0x01
 MEMORY_CFG_DATA.TcssPort2                       | 0x7
 MEMORY_CFG_DATA.TcssPort3                       | 0x7
 
@@ -97,6 +107,7 @@ SILICON_CFG_DATA.AtomTurboRatioLimitNumCore     | {0x04, 0x08, 0x0C, 0x04, 0x06,
 SILICON_CFG_DATA.PchPmSlpSusMinAssert           | 0x0
 SILICON_CFG_DATA.PchPmSlpS3MinAssert            | 0x0
 SILICON_CFG_DATA.UsbTcPortEn                    | 0xC
+SILICON_CFG_DATA.EcAvailable                    | 0
 
 POWER_CFG_DATA.TurboMode                        | 1
 POWER_CFG_DATA.EnergyEfficientTurbo             | 1
