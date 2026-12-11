@@ -135,7 +135,7 @@ class Board(BaseBoard):
         self.STAGE1B_SIZE         = 0x00200000
         self.STAGE2_SIZE          = 0x000C1000
         self.STAGE2_FD_BASE       = 0x01000000
-        self.PAYLOAD_SIZE         = 0x00034000
+        self.PAYLOAD_SIZE         = 0x00035000
         self.STAGE1_STACK_BASE_OFFSET = 0x00010000
 
         if self.NO_OPT_MODE:
