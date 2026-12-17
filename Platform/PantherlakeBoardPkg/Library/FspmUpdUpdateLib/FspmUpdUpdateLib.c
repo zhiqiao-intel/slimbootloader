@@ -623,6 +623,18 @@ UpdateFspConfig (
   if (GetBootMode() == BOOT_ON_FLASH_UPDATE) {
     Fspmcfg->SiSkipOverrideBootModeWhenFwUpdate = TRUE;
   }
+//for MRC RMT test only
+#if 0
+  Fspmcfg->RMT                      = 0x1;
+  Fspmcfg->MrcFastBoot              = 0x0;
+  Fspmcfg->SerialDebugMrcLevel      = 0x5;
+  Fspmcfg->PcdSerialDebugLevel      = 0x5;
+  Fspmcfg->RMTBIT                   = 0x1;
+  Fspmcfg->MrcTimeMeasure           = 0x0;
+
+  DEBUG ((DEBUG_INFO, "[MRC] RMT=%u SerialDebugMrcLevel=%u MrcFastBoot=%u\n",
+            Fspmcfg->RMT, Fspmcfg->SerialDebugMrcLevel, Fspmcfg->MrcFastBoot));
+#endif
 
   DEBUG((DEBUG_INFO, "UpdateFspConfig exit\n"));
 }
