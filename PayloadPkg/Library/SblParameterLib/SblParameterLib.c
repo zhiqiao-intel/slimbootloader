@@ -7,6 +7,50 @@
 **/
 
 #include "SblParameter.h"
+#include <UniversalPayload/SerialPortInfo.h>
+
+#define CMOS_EXTENDED_ADDREG        0x74
+#define CMOS_EXTENDED_DATAREG       0x75
+#define CMOS_EXTENDED_OFFSET_10     0x10
+#define CMOS_EXTENDED_OFFSET_17     0x17
+
+#define NVRAM_VALID_FLAG            0x12
+
+/**
+  Decodes reset reason.
+
+  @param[in]    ResetReason  reset reason id or enum
+
+  @retval   String reset reason string
+**/
+STATIC
+CHAR8 *
+EFIAPI
+GetResetReasonStr (
+  IN  UINT8     ResetReason
+  )
+{
+  // default reason string order for now if multiple reasons are set
+  if ((ResetReason & ResetTcoWdt) != 0) {
+    return "watchdog";
+  } else if ((ResetReason & ResetWakeS3) != 0) {
+    return "ResetWakeS3";
+  } else if ((ResetReason & ResetWakeS4) != 0) {
+    return "ResetWakeS4";
+  } else if ((ResetReason & ResetWarm) != 0) {
+    return "warm";
+  } else if (ResetReason == ResetCold) {
+    return "cold";
+  } else if ((ResetReason & ResetGlobal) != 0) {
+    return "global";
+  } else if ((ResetReason & ResetPowerOn) != 0) {
+    return "power-on";
+  } else if ((ResetReason & ResetUnknown) != 0) {
+    return "power_on";
+  } else {
+    return "unspecified";
+  }
+}
 
 
 /**
@@ -84,30 +128,28 @@ AppendBootDevices (
   return EFI_SUCCESS;
 }
 
-
 /**
-  Add Boot mode parameters to command line
+  Get Boot Target
 
-  This function will get boot mode data from NVRAM, and pass it to OS
-  kernel command line.
+  This function will get boot mode data from NVRAM, boot target
+  is aligned with the kernel sblbc
 
-  @param[out]    CommandLine       Command line for adding new parameters
-  @param[in]     MaxCmdSize        The max size of buffer CommandLine
+  @param[in]     BootTarget        the boot target
 
   @retval  EFI_SUCCESS             Add boot mode success
   @retval  Others                  Add boot mode failure
+
 **/
 EFI_STATUS
-AddBootModeCommandLine (
-  OUT     CHAR8             *CommandLine,
-  IN     UINT32             MaxCmdSize
+GetBootTarget (
+  UINT8                     *BootTarget
   )
 {
-  CHAR8                     ParamValue[64];
   UINT8                     Magic;
-  UINT8                     BootTarget;
+  UINT8                     target;
+  UINT8                     Key;
 
-  if (CommandLine == NULL) {
+  if (BootTarget == NULL) {
     return EFI_INVALID_PARAMETER;
   }
 
@@ -118,26 +160,38 @@ AddBootModeCommandLine (
   //
 
   // Check Magic value
-  IoWrite8 (0x74, 0x10);
-  Magic = IoRead8 (0x75);
+  IoWrite8 (CMOS_EXTENDED_ADDREG, CMOS_EXTENDED_OFFSET_10);
+  Magic = IoRead8 (CMOS_EXTENDED_DATAREG);
 
-  if (Magic != 0x12) {
+  if (Magic != NVRAM_VALID_FLAG) {
     DEBUG ((DEBUG_INFO, "CMOS msg invalid Magic [0x%x]\n", Magic));
-    BootTarget = 0;
+    target = 0;
   } else {
     // Read boot target
-    IoWrite8 (0x74, 0x17);
-    BootTarget  = IoRead8 (0x75);
-    BootTarget &= 0x1F;
+    IoWrite8 (CMOS_EXTENDED_ADDREG, CMOS_EXTENDED_OFFSET_17);
+    target  = IoRead8 (CMOS_EXTENDED_DATAREG);
+    target &= 0x1F;
 
     // Clear CMOS data by clear Magic field.
-    IoWrite8 (0x74, 0x10);
-    IoWrite8 (0x75, 0);
+    IoWrite8 (CMOS_EXTENDED_ADDREG, CMOS_EXTENDED_OFFSET_10);
+    IoWrite8 (CMOS_EXTENDED_DATAREG, 0);
   }
 
-  AsciiSPrint (ParamValue, sizeof (ParamValue), " boot=0x%x", BootTarget);
-  AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+  DEBUG ((DEBUG_INIT, "Press Key 'f' for sbl_fb and 'u' for sbl_ub\n"));
+  if (ConsolePoll ()) {
+        if (ConsoleRead (&Key, 1) > 0) {
+            if ((Key == 'f') || (Key == 'F')) {
+                target = REBOOT_TARGET_SBL_FASTBOOT;
+                DEBUG ((DEBUG_INIT, "Force boot target to fastboot mode\n"));
+            }
+            if ((Key == 'u') || (Key == 'U')) {
+                target = REBOOT_TARGET_SBL_UBUNTU;
+                DEBUG ((DEBUG_INIT, "Force boot target to ubuntu mode\n"));
+            }
+        }
+  }
 
+  *BootTarget = target;
   return EFI_SUCCESS;
 }
 
@@ -231,9 +285,20 @@ AddSblCommandLine (
   IN OUT RESERVED_CMDLINE_DATA  *ReservedCmdlineData
   )
 {
+  EFI_STATUS                Status;
+  OS_CONFIG_DATA_HOB        *OsConfigData;
+  LOADER_PLATFORM_INFO      *LoaderPlatformInfo;
+  VOID                      *Buffer;
+  CHAR8                     ParamValue[64];
+  OS_BOOT_OPTION_LIST       *OsBootOptionList;
+  UINT8                     ResetReason;
+  UINT32                    SerialNumberLength;
+  UINT8                     Data8;
+  UINT32                    DiskBus;
   UINT32                    MaxCmdSize;
 
   MaxCmdSize = *CommandLineSize;
+  UNIVERSAL_PAYLOAD_SERIAL_PORT_INFO         *SerialPortInfo;
 
   //
   // Add OS Mender boot info parameter
@@ -250,6 +315,124 @@ AddSblCommandLine (
     }
   }
 
-  return EFI_SUCCESS;
+  if (BootOption->ImageType != EnumImageTypeAndroid) {
+    // currently these command line parameters are tested only with Android OS.
+    return EFI_SUCCESS;
+  }
+
+  //
+  // Allocate the reserved memory and update command line parameters
+  //
+  OsConfigData = (OS_CONFIG_DATA_HOB *) GetGuidHobData (NULL, NULL, &gOsConfigDataGuid);
+  if ((OsConfigData != NULL) && (OsConfigData->OsCrashMemorySize != 0)) {
+    Buffer = AllocateReservedPages (EFI_SIZE_TO_PAGES (OsConfigData->OsCrashMemorySize));
+    if (Buffer == NULL) {
+      DEBUG ((DEBUG_INFO, "Memory allocation error for OS crash memory\n"));
+      return EFI_OUT_OF_RESOURCES;
+    }
+
+    //
+    // Update OsCrashMemory Info
+    //
+    ReservedCmdlineData->OsCrashMemoryData.Addr = Buffer;
+    ReservedCmdlineData->OsCrashMemoryData.Size = OsConfigData->OsCrashMemorySize;
+    ReservedCmdlineData->OsCrashMemoryData.AllocType = ImageAllocateTypePage;
+
+    AsciiSPrint (ParamValue, sizeof (ParamValue), " ramoops.mem_address=0x%p", Buffer);
+    AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+
+    AsciiSPrint (ParamValue, sizeof (ParamValue), " ramoops.mem_size=0x%x", OsConfigData->OsCrashMemorySize);
+    AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+  }
+
+  // Add serial number
+  LoaderPlatformInfo = (LOADER_PLATFORM_INFO *)GetLoaderPlatformInfoPtr();
+  if (LoaderPlatformInfo != NULL) {
+    SerialNumberLength = (UINT32)AsciiStrLen (LoaderPlatformInfo->SerialNumber);
+    if (SerialNumberLength > 0 && SerialNumberLength <= MAX_SERIAL_NUMBER_LENGTH) {
+      AsciiSPrint (ParamValue, sizeof (ParamValue), " androidboot.serialno=%a", LoaderPlatformInfo->SerialNumber);
+      AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+    }
+  }
+
+  // Add reset reason
+  ResetReason = 0;
+  OsBootOptionList = GetBootOptionList ();
+  if (OsBootOptionList != NULL) {
+    ResetReason = OsBootOptionList->ResetReason;
+  }
+  AsciiSPrint (ParamValue, sizeof (ParamValue), " reset=%a", GetResetReasonStr (ResetReason));
+  AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+
+  //
+  // Add Crash mode parameter
+  //
+  if ((OsConfigData != NULL) && (OsConfigData->EnableCrashMode != 0)) {
+    Data8 = (UINT8)~(ResetCold | ResetPowerOn | ResetGlobal | ResetWakeS3);
+    if ((ResetReason & Data8) != 0) {
+      AsciiStrCatS (CommandLine, MaxCmdSize, " boot_target=CRASHMODE");
+    }
+  }
+
+  //
+  // Add OS A/B boot info parameter
+  //
+  if ((BootOption->BootFlags & BOOT_FLAGS_MISC) != 0) {
+    if ((BootOption->BootFlags & LOAD_IMAGE_FROM_BACKUP) == 0) {
+      AsciiStrCatS (CommandLine, MaxCmdSize, " suffix=0");
+    } else {
+      AsciiStrCatS (CommandLine, MaxCmdSize, " suffix=1");
+    }
+  }
+
+  //
+  // Add boot media info
+  //
+  AsciiSPrint (ParamValue, sizeof (ParamValue), " bdev=%a", GetBootDeviceNameString (BootOption->DevType));
+  AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+
+  DiskBus = GetDeviceAddr (BootOption->DevType, BootOption->DevInstance);
+  AsciiSPrint (ParamValue, sizeof (ParamValue), " diskbus=0x%x", DiskBus);
+  AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+
+  //
+  // Add performance data parameters
+  //
+  Status = AddTimeStampsCommandLine (CommandLine, MaxCmdSize, ReservedCmdlineData);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  //
+  // Add boot device list command line to OS from SPI flash (for fastboot).
+  //
+  Status = AppendBootDevices (BootOption, CommandLine, MaxCmdSize, ReservedCmdlineData);
+  if (EFI_ERROR (Status)) {
+    return Status;
+  }
+
+  // Add serial port info to command line
+  // ACRN has its own serial port configuration. Do not add it.
+  if (BootOption->ImageType == EnumImageTypeAndroid) {
+    SerialPortInfo = (UNIVERSAL_PAYLOAD_SERIAL_PORT_INFO *)GetGuidHobData (NULL, NULL, &gUniversalPayloadSerialPortInfoGuid);
+      if (SerialPortInfo != NULL) {
+      AsciiSPrint (ParamValue, sizeof (ParamValue), " serial_baseaddr=0x%x", SerialPortInfo->RegisterBase);
+      AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+      AsciiSPrint (ParamValue, sizeof (ParamValue), " serial_type=0x%x", SerialPortInfo->UseMmio ? 2 : 1);
+      AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+      AsciiSPrint (ParamValue, sizeof (ParamValue), " serial_regwidth=0x%x", SerialPortInfo->RegisterStride);
+      AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+    }
+  }
+
+  //
+  // Add secure boot info
+  //
+  AsciiSPrint (ParamValue, sizeof (ParamValue), " SecureBoot=%x", FeaturePcdGet (PcdVerifiedBootEnabled));
+  AsciiStrCatS (CommandLine, MaxCmdSize, ParamValue);
+
+  *CommandLineSize = (UINT32)AsciiStrLen (CommandLine);
+
+  return Status;
 }
 

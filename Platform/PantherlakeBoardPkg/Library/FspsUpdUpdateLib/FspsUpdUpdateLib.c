@@ -775,7 +775,7 @@ UpdateFspConfig (
 
   #if FixedPcdGetBool (PcdWclSupport) == 1
   FspsConfig->PchUnlockGpioPads               = 0x0;
-  FspsConfig->XdciEnable                      = 0x1;
+  FspsConfig->XdciEnable                      = SiCfgData->XdciEnable;
 
   FspsConfig->SerialIoUartRxPinMuxPolicy[1]   = 0x24806;
   FspsConfig->SerialIoUartTxPinMuxPolicy[1]   = 0x24807;
@@ -802,7 +802,7 @@ UpdateFspConfig (
   FspsConfig->UfsDeviceConnected[0]           = 0x1;
   #else
   FspsConfig->PchUnlockGpioPads               = 0x1;
-  FspsConfig->XdciEnable                      = 0x1;
+  FspsConfig->XdciEnable                      = SiCfgData->XdciEnable;
 
   FspsConfig->SerialIoUartRxPinMuxPolicy[1]   = 0x1a488e; //H14
   FspsConfig->SerialIoUartTxPinMuxPolicy[1]   = 0x1a488f; //H15

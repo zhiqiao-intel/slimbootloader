@@ -18,7 +18,7 @@ BOOT_OPTION_TMPL: >
     - ImageType_$(1) :
         name         : Image Type
         type         : Combo
-        option       : 0:Default, 1:Fastboot, 0x1E:Extra image, 0x9E:PreOS image, 0xBE: Misc image, 0xFF:Not used
+        option       : 0:Default, 1:Android, 2:ClearLinux, 3:Acrn, 4:Fastboot, 0x1E:Extra image, 0x9E:PreOS image, 0xBE: Misc image, 0xFF:Not used
         help         : >
                        Specify boot image type.
                        Extra and PreOS image type indicates this option is not a standalone boot option. Instead, it provides additional information for the previous boot option.
@@ -96,8 +96,8 @@ BOOT_OPTION_TMPL: >
         name         : Normal OS info or LBA address
         type         : EditText
         help         : >
-                       Specify file name of normal OS or LBA address or Container image memory address (16-byte max length).
+                       Specify file name of normal OS or LBA address or Container image memory address (32-byte max length).
                        For LBA address or Container image memory address, please use HEX prefix "#0x". EX- #0x12345678
         condition    : ($BOOT_OPTION_CFG_DATA_$(1).ImageType_$(1) & 0x1F) < 0x1F
-        length       : 0x10
+        length       : 0x20
         value        : $(9)

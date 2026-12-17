@@ -752,7 +752,7 @@ AcpiInit (
   return EFI_SUCCESS;
 }
 
-typedef VOID (*DOWAKEUP) (UINT32 WakeVector);
+typedef VOID (EFIAPI *DOWAKEUP) (UINT32 WakeVector);
 
 /**
   Discover the S3 required info via the live ACPI tables and save it

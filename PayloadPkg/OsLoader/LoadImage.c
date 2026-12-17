@@ -165,7 +165,7 @@ GetBootImageFromRawPartition (
     return EFI_OUT_OF_RESOURCES;
   }
 
-  Address =  LogicBlkDev.StartBlock + LbaAddr;
+  Address =  LogicBlkDev.StartBlock * BlockSize - PcdGet32(PcdFlashBaseAddress) + LbaAddr;
 
   Status = MediaReadBlocks (
              BootOption->HwPart,
@@ -225,7 +225,7 @@ GetBootImageFromRawPartition (
   //
   // Read the rest of the Container image into the buffer
   //
-  Address =  LogicBlkDev.StartBlock + LbaAddr + AlignedHeaderBlkCnt;
+  Address =  LogicBlkDev.StartBlock * BlockSize - PcdGet32(PcdFlashBaseAddress) + LbaAddr + AlignedHeaderSize;
 
   if (AlignedImageSize <= AlignedHeaderSize) {
     DEBUG((DEBUG_ERROR, "Invalid image size (0x%x) from header, which is smaller than header size (0x%x)\n", AlignedImageSize, AlignedHeaderSize));
@@ -755,6 +755,7 @@ UnloadLoadedImage (
   MULTIBOOT2_INFO            *Mb2Info;
   UINT32                      Index;
   UINT32                      Count;
+  MULTIBOOT_MMAP             *MmapAddr;
 
   if (LoadedImage == NULL) {
     return;
@@ -800,9 +801,10 @@ UnloadLoadedImage (
 
     // Free MmapAddr which is allocated in SetupMultibootInfo ()
     MbInfo = &MultiBootImage->MbInfo;
-    if ((MbInfo->MmapAddr != NULL) && (MbInfo->Flags & MULTIBOOT_INFO_HAS_MMAP)) {
-      FreePool (MbInfo->MmapAddr);
-      MbInfo->MmapAddr = NULL;
+    MmapAddr = (MULTIBOOT_MMAP *) (UINTN)MbInfo->MmapAddr;
+    if ((MmapAddr != NULL) && (MbInfo->Flags & MULTIBOOT_INFO_HAS_MMAP)) {
+      FreePool (MmapAddr);
+      MmapAddr = NULL;
     }
   }
 

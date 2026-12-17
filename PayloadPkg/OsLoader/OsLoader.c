@@ -683,6 +683,7 @@ BeforeOSJump (
   LOADER_PLATFORM_INFO                          *LoaderPlatformInfo;
   DEBUG_LOG_BUFFER_HEADER                       *LogBufHdr;
   UINT8                                          PlatformDebugEnabled;
+  UINT64                                         CurrentTimeUs;
 
   LoaderPlatformInfo = (LOADER_PLATFORM_INFO *)GetLoaderPlatformInfoPtr();
   if (LoaderPlatformInfo == NULL) {
@@ -716,7 +717,8 @@ BeforeOSJump (
   // Print performance data
   PrintLinuxMeasurePoint ();
 
-  DEBUG ((DEBUG_INIT, "\n%a\n\n", Message));
+  CurrentTimeUs = TimeStampTickToMicroSecond (ReadTimeStamp ());
+  DEBUG ((DEBUG_INIT, "\n%a (start time: %llu ms)\n\n", Message, DivU64x32 (CurrentTimeUs, 1000)));
 
   // Print debug log buffer if serial port is not an active debug output device
   if ((PcdGet32 (PcdDebugOutputDeviceMask) & DEBUG_OUTPUT_DEVICE_SERIAL_PORT) == 0) {

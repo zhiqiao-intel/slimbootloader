@@ -19,6 +19,16 @@ typedef struct {
   IMAGE_DATA            OsCrashMemoryData;  // allocated for ramoops.mem_address cmdline
 } RESERVED_CMDLINE_DATA;
 
+typedef enum reboot_target {
+  REBOOT_TARGET_SBL_FASTBOOT = 0x01,
+  REBOOT_TARGET_ELK = 0x02,
+  REBOOT_TARGET_CRASHMODE = 0x03,
+  REBOOT_TARGET_DNX = 0x04,
+  REBOOT_TARGET_SBL_UBUNTU = 0x05,
+  REBOOT_TARGET_UEFI = 0x11,
+  REBOOT_TARGET_AUTO = 0x12,
+} reboot_target_t;
+
 /**
   Add Sbl specific command line parameters
 
@@ -41,4 +51,20 @@ AddSblCommandLine (
   IN OUT RESERVED_CMDLINE_DATA  *ReservedCmdlineData
   );
 
+/**
+  Get Boot Target
+
+  This function will get boot mode data from NVRAM, boot target
+  is aligned with the kernel sblbc
+
+  @param[in]     BootTarget        the boot target
+
+  @retval  EFI_SUCCESS             Add boot mode success
+  @retval  Others                  Add boot mode failure
+
+**/
+EFI_STATUS
+GetBootTarget (
+  UINT8                     *BootTarget
+  );
 #endif

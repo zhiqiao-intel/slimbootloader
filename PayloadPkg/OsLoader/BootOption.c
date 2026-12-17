@@ -133,6 +133,7 @@ GetCurrentBootOption (
   OS_BOOT_OPTION             *BootOption;
   OS_CONFIG_DATA_HOB         *OsConfigData;
   UINT8                      Data8;
+  UINT8                      BootTarget;
 
   //
   // Boot option could be reset to specific boot option.
@@ -147,9 +148,32 @@ GetCurrentBootOption (
   }
 
   // Give another chance like crashmode if ResetReason has non-cold boot reason
-  Data8 = (UINT8)~(ResetCold | ResetPowerOn | ResetGlobal | ResetWakeS3 | ResetWakeS4);
+  Data8 = (UINT8)~(ResetCold | ResetWarm |ResetPowerOn | ResetGlobal | ResetWakeS3 | ResetWakeS4 | ResetUnknown);
   if ((OsBootOptionList->ResetReason & Data8) == 0) {
-    return OsBootOptionList->CurrentBoot;
+    GetBootTarget(&BootTarget);
+    if (BootTarget != 0) {
+      UINT8 bootflag;
+
+      switch (BootTarget) {
+        case REBOOT_TARGET_SBL_FASTBOOT:
+          bootflag = BOOT_FLAGS_SBL_FASTBOOT;
+          break;
+        case REBOOT_TARGET_SBL_UBUNTU:
+          bootflag = BOOT_FLAGS_SBL_UBUNTU;
+          break;
+        default:
+          break;
+      }
+
+      for (Index = 0; Index < OsBootOptionList->OsBootOptionCount; Index++) {
+        BootOption = &OsBootOptionList->OsBootOption[Index];
+        if ((BootOption->BootFlags & bootflag) != 0) {
+          return Index;
+        }
+      }
+    } else {
+      return OsBootOptionList->CurrentBoot;
+    }
   }
 
   OsConfigData = (OS_CONFIG_DATA_HOB *) GetGuidHobData (NULL, NULL, &gOsConfigDataGuid);

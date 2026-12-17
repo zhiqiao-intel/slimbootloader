@@ -117,7 +117,7 @@ DumpHex (
 
     Val[Index * 3]  = 0;
     Str[Index]      = 0;
-    DEBUG ((DEBUG_INFO, "%*a%08X: %-48a *%a*\n", Indent, "", Offset, Val, Str));
+    DEBUG ((DEBUG_VERBOSE, "%*a%08X: %-48a *%a*\n", Indent, "", Offset, Val, Str));
 
     Data += Size;
     Offset += Size;

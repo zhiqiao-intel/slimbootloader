@@ -87,7 +87,7 @@ UpdateOsMemSize (
   MemUpperSize = 0;
 
   MbInfo = &LoadedImage->Image.MultiBoot.MbInfo;
-  MbMmap = (MULTIBOOT_MMAP *) MbInfo->MmapAddr;
+  MbMmap = (MULTIBOOT_MMAP *)(UINTN) MbInfo->MmapAddr;
   Count  = MbInfo->MmapLength / sizeof (MULTIBOOT_MMAP);
   for (Index = 0; Index < Count; Index++) {
     if (MbMmap[Index].Type != MEM_MAP_TYPE_RAM) {
@@ -163,7 +163,7 @@ UpdateOsMemMap (
   //
   if ((LoadedImage->Flags & LOADED_IMAGE_MULTIBOOT) != 0) {
     MultiBoot = &LoadedImage->Image.MultiBoot;
-    E820Entry = (E820_ENTRY *) ((UINT8 *)MultiBoot->MbInfo.MmapAddr + sizeof (UINT32));
+    E820Entry = (E820_ENTRY *) ((UINT8 *)(UINTN) MultiBoot->MbInfo.MmapAddr + sizeof (UINT32));
     Count     = MultiBoot->MbInfo.MmapLength / sizeof (MULTIBOOT_MMAP);
     MmapDiff  = sizeof (UINT32);
   } else {

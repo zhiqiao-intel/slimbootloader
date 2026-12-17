@@ -451,7 +451,9 @@ ParseElfImage (
     // Check if segment is within file bounds
     //
     if ((ElfCt->FileSize != MAX_UINTN) &&
-        (SegInfo.Offset + SegInfo.Length > ElfCt->FileSize)) {
+        (SegInfo.Length != 0) &&
+        ((SegInfo.Offset > ElfCt->FileSize) ||
+         (SegInfo.Length > ElfCt->FileSize - SegInfo.Offset))) {
       ElfCt->ParseStatus = EFI_UNSUPPORTED;
       goto Error;
     }

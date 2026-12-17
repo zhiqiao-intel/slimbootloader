@@ -20,6 +20,7 @@
 #include <Guid/LoaderPlatformInfoGuid.h>
 #include <Library/BootOptionLib.h>
 #include <Library/SblParameterLib.h>
+#include <Library/ConsoleInLib.h>
 
 #define PERF_DATA_SIGNATURE      SIGNATURE_32 ('P', 'E', 'R', 'F')
 

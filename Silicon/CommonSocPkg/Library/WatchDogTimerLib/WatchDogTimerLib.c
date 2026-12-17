@@ -277,6 +277,18 @@ IsUpdateTriggered (
 }
 
 /**
+  Set FW update trigger.
+**/
+VOID
+EFIAPI
+SetUpdateTrigger (
+  VOID
+  )
+{
+  WdtSetScratchpad (B_ACPI_IO_OC_WDT_CTL_UPDATE_TRIGGER);
+}
+
+/**
   Clear FW update trigger.
 **/
 VOID

@@ -14,7 +14,7 @@
 #
 PLATFORMID_CFG_DATA.PlatformId                  | 0x3
 PLAT_NAME_CFG_DATA.PlatformName                 | 'PtlpHY'
-GEN_CFG_DATA.PayloadId                          | 'UEFI'
+GEN_CFG_DATA.PayloadId                          | 'AUTO'
 GEN_CFG_DATA.VbtImageId                         | 2
 GEN_CFG_DATA.BootToShell                        | 0
 
@@ -126,6 +126,7 @@ SILICON_CFG_DATA.AtomTurboRatioLimitNumCore     | {0x04, 0x08, 0x0C, 0x04, 0x06,
 SILICON_CFG_DATA.PchPmSlpSusMinAssert           | 0x0
 SILICON_CFG_DATA.PchPmSlpS3MinAssert            | 0x0
 SILICON_CFG_DATA.UsbTcPortEn                    | 0x03
+SILICON_CFG_DATA.XdciEnable                     | 0x1
 SILICON_CFG_DATA.EcAvailable                    | 0
 SILICON_CFG_DATA.SerialIoI2cMode                | {0x0, 0x0, 0x0, 0x0, 0x0, 0x01, 0x00, 0x00}
 
@@ -144,6 +145,15 @@ POWER_CFG_DATA.PkgCStateDemotion                | 1
 POWER_CFG_DATA.PkgCStateUnDemotion              | 1
 POWER_CFG_DATA.BootMaxFrequency                 | 1
 POWER_CFG_DATA.TdcEnable                        | {0x01, 0x01, 0x01, 0x01, 0x00, 0x00}
+
+#CAPSULE_INFO_CFG_DATA
+CAPSULE_INFO_CFG_DATA.DevType                   | 6
+CAPSULE_INFO_CFG_DATA.DevInstance               | 0
+CAPSULE_INFO_CFG_DATA.HwPart                    | 0
+CAPSULE_INFO_CFG_DATA.SwPart                    | 0
+CAPSULE_INFO_CFG_DATA.FsType                    | 2
+CAPSULE_INFO_CFG_DATA.FileName                  | '/boot/FwuImage.bin'
+CAPSULE_INFO_CFG_DATA.LbaAddr                   | 0
 
 #Set PL1 to 25W/25000mW = 200 * 125mW (in 125 milliwatt unit)
 #Set PL2 to 55W/55000mW = 440 * 125mW (in 125 milliwatt unit)
@@ -183,3 +193,47 @@ GPIO_CFG_DATA.GpioPinConfig0_GPP_H07 | 0x050083E1
 GPIO_CFG_DATA.GpioPinConfig1_GPP_H07 | 0x02070000
 GPIO_CFG_DATA.GpioPinConfig0_GPP_S06 | 0x0500A5E1
 GPIO_CFG_DATA.GpioPinConfig1_GPP_S06 | 0x03060000
+
+# Boot Option Idx 0: NVME boot partion 0(sbl_bm) for android baremental image
+BOOT_OPTION_CFG_DATA_0.ImageType_0       | 1
+BOOT_OPTION_CFG_DATA_0.BootFlags_0       | 0x1
+BOOT_OPTION_CFG_DATA_0.BootDeviceType_0  | 6
+BOOT_OPTION_CFG_DATA_0.BootDeviceInstance_0 | 0
+BOOT_OPTION_CFG_DATA_0.HwPart_0          | 0
+BOOT_OPTION_CFG_DATA_0.SwPart_0          | 0
+BOOT_OPTION_CFG_DATA_0.FsType_0          | 0
+BOOT_OPTION_CFG_DATA_0.BootImage_0       | '/boot/sbl_bm'
+
+# Boot Option Idx 1: NVME boot partion slot b for android baremental image
+BOOT_OPTION_CFG_DATA_1.ImageType_1       | 0xBE
+BOOT_OPTION_CFG_DATA_1.BootFlags_1       | 0x0
+BOOT_OPTION_CFG_DATA_1.BootDeviceType_1  | 6
+BOOT_OPTION_CFG_DATA_1.BootDeviceInstance_1 | 0
+BOOT_OPTION_CFG_DATA_1.HwPart_1          | 0
+BOOT_OPTION_CFG_DATA_1.SwPart_1          | 4
+BOOT_OPTION_CFG_DATA_1.FsType_1          | 3
+BOOT_OPTION_CFG_DATA_1.BootImage_1       | '#0x0'
+
+# Boot Option Idx 2: USB boot partion for ubuntu image
+BOOT_OPTION_CFG_DATA_2.ImageType_2       | 0
+BOOT_OPTION_CFG_DATA_2.BootFlags_2       | 0x0
+BOOT_OPTION_CFG_DATA_2.BootDeviceType_2  | 5
+BOOT_OPTION_CFG_DATA_2.BootDeviceInstance_2 | 0
+BOOT_OPTION_CFG_DATA_2.HwPart_2          | 0
+BOOT_OPTION_CFG_DATA_2.SwPart_2          | 1
+BOOT_OPTION_CFG_DATA_2.FsType_2          | 1
+BOOT_OPTION_CFG_DATA_2.BootImage_2       | '/boot/sbl_ub_ftmc_960d'
+
+# Boot Option Idx 3: SPI ContainerImage1(sbl_fb) for sblfb image
+BOOT_OPTION_CFG_DATA_3.ImageType_3       | 1
+BOOT_OPTION_CFG_DATA_3.BootFlags_3       | 0x20
+BOOT_OPTION_CFG_DATA_3.BootDeviceType_3  | 4
+BOOT_OPTION_CFG_DATA_3.BootDeviceInstance_3 | 0
+BOOT_OPTION_CFG_DATA_3.HwPart_3          | 1
+BOOT_OPTION_CFG_DATA_3.SwPart_3          | 0
+BOOT_OPTION_CFG_DATA_3.FsType_3          | 3
+BOOT_OPTION_CFG_DATA_3.BootImage_3       | '#0x0'
+
+# Disable unused boot options
+BOOT_OPTION_CFG_DATA_4.ImageType_4         | 0xFF
+BOOT_OPTION_CFG_DATA_5.ImageType_5         | 0xFF

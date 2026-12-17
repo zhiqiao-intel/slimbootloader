@@ -17,7 +17,6 @@
 #include <Library/PrintLib.h>
 #include <Library/ConfigDataLib.h>
 
-
 /**
   This procedure verifies if requested GpioGroup definition is ment for platform that it is used on
 
@@ -1233,11 +1232,11 @@ ConfigurePad (
   DEBUG_CODE_BEGIN ();
   RegOffset     = GetRegisterOffset (GpioPad, GpioV2Dw0Reg);
   RegisterValue = GpioRead32 (GpioPad, RegOffset);
-  DEBUG ((DEBUG_INFO, "Pad:0x%x, DW0(0x%x)=0x%x  ", GpioPad, RegOffset, RegisterValue));
+  DEBUG ((DEBUG_VERBOSE, "Pad:0x%x, DW0(0x%x)=0x%x  ", GpioPad, RegOffset, RegisterValue));
 
   RegOffset     = GetRegisterOffset (GpioPad, GpioV2Dw1Reg);
   RegisterValue = GpioRead32 (GpioPad, RegOffset);
-  DEBUG ((DEBUG_INFO, "DW1(0x%x)=0x%x\n", RegOffset, RegisterValue));
+  DEBUG ((DEBUG_VERBOSE, "DW1(0x%x)=0x%x\n", RegOffset, RegisterValue));
   DEBUG_CODE_END ();
 
   return EFI_SUCCESS;
@@ -1294,7 +1293,7 @@ PrintGpioTable (
 
   for (Index = 0; Index < GpioNum; Index++) {
     DwData = (UINT32 *)&GpioCfgData[Index].GpioConfig;
-    DEBUG ((DEBUG_INFO, "GPIO PAD: 0x%08X   DATA: 0x%08X 0x%08X\n", GpioCfgData[Index].GpioPad, DwData[0], DwData[1]));
+    DEBUG ((DEBUG_VERBOSE, "GPIO PAD: 0x%08X   DATA: 0x%08X 0x%08X\n", GpioCfgData[Index].GpioPad, DwData[0], DwData[1]));
   }
 }
 

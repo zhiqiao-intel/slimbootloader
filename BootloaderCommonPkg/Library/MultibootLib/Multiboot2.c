@@ -214,7 +214,7 @@ SetupMultiboot2Info (
     DECLARE_TAG (struct multiboot2_tag_module, module_tag, mb2_info, info_idx);
 
     const MULTIBOOT_MODULE *mod = &MultiBoot->MbModule[idx];
-    UINT32 len = (UINT32) AsciiStrSize((CHAR8 *) mod->String);
+    UINT32 len = (UINT32) AsciiStrSize((CHAR8 *)(UINTN) mod->String);
     NextTagSize = ALIGN_UP(sizeof(struct multiboot2_tag_module) + len, MULTIBOOT2_TAG_ALIGN);
     if (mb2_info_size_max < info_idx + NextTagSize) {
       DEBUG ((DEBUG_ERROR, "Multiboot-2 info buffer overflow\n"));
@@ -226,7 +226,7 @@ SetupMultiboot2Info (
 
     module_tag->mod_start   = mod->Start;
     module_tag->mod_end     = mod->End;
-    CopyMem(module_tag->cmdline, mod->String, len);
+    CopyMem(module_tag->cmdline, (CHAR8 *)(UINTN) mod->String, len);
 
     APPEND_TAG (info_idx, module_tag, MULTIBOOT2_TAG_TYPE_MODULE, sizeof(struct multiboot2_tag_module) + len);
   }

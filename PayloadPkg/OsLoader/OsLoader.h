@@ -11,6 +11,7 @@
 #include <Library/LiteFvLib.h>
 #include <Library/PartitionLib.h>
 #include <Library/TimerLib.h>
+#include <Library/TimeStampLib.h>
 #include <Library/FileSystemLib.h>
 #include <Library/PayloadMemoryAllocationLib.h>
 #include <Library/DebugPrintErrorLevelLib.h>
@@ -92,7 +93,6 @@
 #define MAX_STR_SLICE_LEN        16
 
 #define PLD_EXTRA_MOD_RTCM       SIGNATURE_32('R', 'T', 'C', 'M')
-
 typedef struct {
   UINT32       Pos;
   UINT32       Len;
@@ -376,6 +376,7 @@ GetNextBootOption (
   2.native android (AOS loader) with Trusty OS           = dseed + rpmb
   3.Clear linux without Trusty                           = useed + dseed
   4.Clear Linux with Trusty (no AOS loader)              = all (useed/dseed/rpmb keys)
+  5.ACRN                                                 = all
 
   @param[in]     CurrentBootOption        Current boot option
   @param[in,out] SeedList                 Pointer to the Seed list

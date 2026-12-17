@@ -10,6 +10,10 @@
 #include <Library/PciLib.h>
 #include <Library/BootloaderCoreLib.h>
 #include <Register/SaRegsHostBridge.h>
+#include <Guid/OsBootOptionGuid.h>
+#include <Register/PmcRegs.h>
+#include <Register/PchBdfAssignment.h>
+#include <Library/TcoTimerLib.h>
 
 /**
   Enables the execution
@@ -20,6 +24,60 @@ EnableCodeExecution (
   VOID
 )
 {
+}
+
+/**
+  Get the reset reason and save to global variable.
+**/
+VOID
+EFIAPI
+UpdateResetReason (
+  VOID
+  )
+{
+  RESET_CAUSE              RstCause;
+  UINT32                   PmConfa;
+  UINT32                   Bar;
+
+  RstCause = ResetCold;
+
+  if (GetBootMode() == BOOT_ON_S3_RESUME) {
+    RstCause = ResetWakeS3;
+    goto done;
+  } else if (GetBootMode() == BOOT_ON_S4_RESUME) {
+    RstCause = ResetWakeS4;
+    goto done;
+  }
+
+  Bar = MmioRead32 (MM_PCI_ADDRESS (0, PCI_DEVICE_NUMBER_PCH_PMC, PCI_FUNCTION_NUMBER_PCH_PMC, 0x10)) & ~0x0F;
+  if (Bar == 0) {
+    RstCause |= ResetUnknown;
+    goto done;
+  }
+
+  PmConfa = MmioRead32 (Bar + R_PMC_PWRM_GEN_PMCON_A);
+
+  // Reset reason
+  if ((PmConfa & B_PMC_PWRM_GEN_PMCON_A_GBL_RST_STS) != 0) {
+    RstCause = ResetGlobal;
+  } else if (PmConfa & B_PMC_PWRM_GEN_PMCON_A_HOST_RST_STS) {
+    if (PmConfa & B_PMC_PWRM_GEN_PMCON_A_MEM_SR) {
+      RstCause = ResetWarm;
+    } else {
+      RstCause = ResetCold;
+    }
+  }
+
+  if ((PmConfa & B_PMC_PWRM_GEN_PMCON_A_PWR_FLR) != 0) {
+    RstCause |= ResetUnknown;
+  }
+
+  if (WasBootCausedByTcoTimeout ()) {
+    RstCause |= ResetTcoWdt;
+  }
+
+done:
+  SetResetReason (RstCause);
 }
 
 /**

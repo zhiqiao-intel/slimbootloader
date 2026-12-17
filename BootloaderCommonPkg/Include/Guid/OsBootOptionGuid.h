@@ -12,7 +12,7 @@
 
 #pragma pack(1)
 
-#define MAX_FILE_PATH_LEN          16
+#define MAX_FILE_PATH_LEN          32
 #define MAX_EXTRA_IMAGE_NUM        4
 #define MAX_BOOT_OPTION_ENTRY      32
 
@@ -21,6 +21,8 @@
 #define BOOT_FLAGS_PREOS           BIT2
 #define BOOT_FLAGS_EXTRA           BIT3
 #define BOOT_FLAGS_MENDER          BIT4
+#define BOOT_FLAGS_SBL_FASTBOOT    BIT5
+#define BOOT_FLAGS_SBL_UBUNTU      BIT6
 
 // This bit is used dynamically.
 #define LOAD_IMAGE_FROM_BACKUP     BIT7
@@ -87,6 +89,9 @@ typedef enum  {
 
 typedef enum  {
   EnumImageTypeDefault,
+  EnumImageTypeAndroid,
+  EnumImageTypeClearLinux,
+  EnumImageTypeAcrn,
   EnumImageTypeFastboot,
   EnumImageTypeMax
 } BOOT_IMAGE_TYPE;
