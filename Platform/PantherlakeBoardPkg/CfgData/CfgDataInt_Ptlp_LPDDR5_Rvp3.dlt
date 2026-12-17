@@ -86,8 +86,8 @@ MEMORY_CFG_DATA.Lp5CccConfig                    | 0xFF
 MEMORY_CFG_DATA.Lp5SplitACTEnable               | 0
 MEMORY_CFG_DATA.Disable2CycleBypass             | 0
 MEMORY_CFG_DATA.FClkFrequency                   | 0
-MEMORY_CFG_DATA.TcssPort0                       | 0x02
-MEMORY_CFG_DATA.TcssPort1                       | 0x01
+MEMORY_CFG_DATA.TcssPort0                       | 0x0
+MEMORY_CFG_DATA.TcssPort1                       | 0x0
 MEMORY_CFG_DATA.TcssPort2                       | 0
 MEMORY_CFG_DATA.TcssPort3                       | 0
 MEMORY_CFG_DATA.TcssXhciEn                      | 0x0
@@ -125,7 +125,7 @@ SILICON_CFG_DATA.AtomTurboRatioLimitRatio       | {0x18, 0x18, 0x18, 0x18, 0x18,
 SILICON_CFG_DATA.AtomTurboRatioLimitNumCore     | {0x04, 0x08, 0x0C, 0x04, 0x06, 0x08, 0x0A, 0x0C}
 SILICON_CFG_DATA.PchPmSlpSusMinAssert           | 0x0
 SILICON_CFG_DATA.PchPmSlpS3MinAssert            | 0x0
-SILICON_CFG_DATA.UsbTcPortEn                    | 0x03
+SILICON_CFG_DATA.UsbTcPortEn                    | 0x0
 SILICON_CFG_DATA.EcAvailable                    | 0
 SILICON_CFG_DATA.SerialIoI2cMode                | {0x0, 0x0, 0x0, 0x0, 0x0, 0x01, 0x00, 0x00}
 

@@ -763,10 +763,10 @@ UpdateFspConfig (
   FspsConfig->PsOnEnable = 0x0;
   FspsConfig->PmcLpmS0ixSubStateEnableMask = 0x7;
   FspsConfig->PmcUsb2PhySusPgEnable = 0x0;
-  FspsConfig->PtmEnabled[0]                   = 0x1;
-  FspsConfig->PtmEnabled[1]                   = 0x1;
-  FspsConfig->PtmEnabled[2]                   = 0x1;
-  FspsConfig->PtmEnabled[3]                   = 0x1;
+  FspsConfig->PtmEnabled[0]                   = 0x0;
+  FspsConfig->PtmEnabled[1]                   = 0x0;
+  FspsConfig->PtmEnabled[2]                   = 0x0;
+  FspsConfig->PtmEnabled[3]                   = 0x0;
   FspsConfig->UfsDeviceConnected[0]           = 0x0;
   FspsConfig->UfsInlineEncryption[0]          = 0x1;
   FspsConfig->MaxRatio                        = 0x4;
